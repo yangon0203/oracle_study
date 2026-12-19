@@ -1,0 +1,89 @@
+sqlplus name/passwd@0.0.0.0:1521/XEPDB1
+
+
+SQL> shut immediate
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+SQL> startup nomount
+ORACLE instance started.
+
+Total System Global Area 1610608792 bytes
+Fixed Size                  9855128 bytes
+Variable Size             553648128 bytes
+Database Buffers         1040187392 bytes
+Redo Buffers                6918144 bytes
+
+
+
+
+SQL> select name, open_mode from v$containers;
+
+no rows selected
+
+SQL> startup mount
+ORA-01081: cannot start already-running ORACLE - shut it down first
+SQL> alter database mount;
+
+Database altered.
+
+SQL> select name, open_mode from v$containers;
+
+NAME
+--------------------------------------------------------------------------------
+OPEN_MODE
+----------
+CDB$ROOT
+MOUNTED
+
+PDB$SEED
+MOUNTED
+
+XEPDB1
+MOUNTED
+
+
+SQL> select instance_name, status from v$instance;
+
+INSTANCE_NAME    STATUS
+---------------- ------------
+xe               MOUNTED
+
+SQL> alter database open;
+
+Database altered.
+
+SQL> select instance_name, status from v$instance;
+
+INSTANCE_NAME    STATUS
+---------------- ------------
+xe               OPEN
+
+
+SQL> alter pluggable database all open;
+
+
+SQL> alter pluggable database xepdb1 close;
+
+
+SQL> drop pluggable database xepdb1 including datafiles;
+drop pluggable database xepdb1 including datafiles
+*
+ERROR at line 1:
+ORA-65025: Pluggable database XEPDB1 is not closed on all instances.
+
+
+SQL> create pluggable database testpdb1 from xepdb1 create_file_dest='C:\app\xxxx\product\21c\oradata\xe';
+
+Pluggable database created.
+
+
+SQL> alter session set container=testpdb1;
+
+Session altered.
+
+SQL> alter pluggable database testpdb1 open;
+
+
+SQL> SELECT table_name FROM user_tables;
+
